@@ -1,0 +1,75 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <DefineConstants Condition="'$(Configuration)' == 'Release'">$(DefineConstants);</DefineConstants>
+
+    <DefineConstants Condition="'$(Configuration)' == 'OfflineRelease'">$(DefineConstants);OFFLINE_BUILD</DefineConstants>
+    <PublishAot>true</PublishAot>
+    <!-- 设置主程序图标 -->
+    <ApplicationIcon>Assets\avalonia-logo.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>link</TrimMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\" />
+    <AvaloniaResource Include="Assets\**" />
+    <None Include="Assets\avalonia-logo.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Voicemeeter8Setup.exe" />
+    <EmbeddedResource Include="Resources\7za.exe" />
+    <EmbeddedResource Include="Resources\7z.dll" />
+    <EmbeddedResource Include="Resources\SHAOYU.pth" />
+    <EmbeddedResource Include="Resources\nircmd.exe" />
+    <EmbeddedResource Include="Resources\VoiceMeeterDefault.xml" />
+
+    <!-- 取消整合包嵌入，改为发布时复制到Package目录 -->
+    <!-- <None Include="Resources\RVC_Nvidia.7z" Condition="'$(Configuration)' == 'OfflineRelease'">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Package\RVC_Nvidia.7z</TargetPath>
+    </None>
+    <None Include="Resources\RVC_AmdIntel.7z" Condition="'$(Configuration)' == 'OfflineRelease'">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Package\RVC_AmdIntel.7z</TargetPath>
+    </None>
+    <None Include="Resources\RVC_RTX50.7z" Condition="'$(Configuration)' == 'OfflineRelease'">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Package\RVC_RTX50.7z</TargetPath>
+    </None> -->
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Preserve Avalonia types for reflection -->
+    <TrimmerRootAssembly Include="Avalonia.Themes.Fluent" />
+</ItemGroup>
+  <ItemGroup>
+    <DirectPInvoke Include="libHarfBuzzSharp" />
+    <NativeLibrary Include="libHarfBuzzSharp.lib" />
+    <DirectPInvoke Include="libSkiaSharp" />
+    <NativeLibrary Include="libSkiaSharp.lib" />
+    <DirectPInvoke Include="av_libglesv2" />
+    <NativeLibrary Include="av_libglesv2.lib" />
+    <DirectPInvoke Include="portaudio" />
+    <NativeLibrary Condition="$(RuntimeIdentifier.StartsWith('win'))" Include="portaudio.lib" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.2" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.2">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="PortAudioSharp2" Version="1.0.4" />
+    <PackageReference Include="SharpCompress" Version="0.40.0" />
+  </ItemGroup>
+</Project>

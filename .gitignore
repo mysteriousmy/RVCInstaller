@@ -1,0 +1,9 @@
+*.lib
+*.exe
+*.dll
+bin/
+Resources/SHAOYU.pth
+obj/Debug/
+obj/Release/
+.vs/
+.vscode/

@@ -1,0 +1,11 @@
+7z.dll
+7za.exe
+nircmd.exe
+SHAOYU.pth
+Voicemeeter8Setup.exe
+
+知乎/github找
+av_libglesv2.lib
+libHarfBuzzSharp.lib
+libSkiaSharp.lib
+portaudio.lib

@@ -1,0 +1,145 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RVCInstaller.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:avares="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls"
+        xmlns:conv="clr-namespace:RVCInstaller.Converters"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="350"
+        x:Class="RVCInstaller.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="RVC Installer"
+        Width="1200" Height="720"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        TransparencyLevelHint="AcrylicBlur"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="Transparent">
+
+  <Design.DataContext>
+    <vm:MainWindowViewModel/>
+  </Design.DataContext>
+  <Window.Resources>
+    <ResourceDictionary>
+      <conv:EnumToBooleanConverter x:Key="EnumToBooleanConverter"/>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="TestBackgroundColor">#2A2D32</Color>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="TestBackgroundColor">#F5F7FA</Color>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Default">
+          <Color x:Key="TestBackgroundColor">#F5F7FA</Color>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Panel>
+    <ExperimentalAcrylicBorder IsHitTestVisible="False">
+      <ExperimentalAcrylicBorder.Material>
+        <ExperimentalAcrylicMaterial BackgroundSource="Digger"
+                                     TintColor="{DynamicResource TestBackgroundColor}"
+                                     TintOpacity="0.85"
+                                     MaterialOpacity="0.65" />
+      </ExperimentalAcrylicBorder.Material>
+    </ExperimentalAcrylicBorder>
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="20">
+      <TextBlock Grid.Row="0"
+                 Text="RVC变声器一键部署安装器"
+                 FontSize="32"
+                 FontWeight="Bold"
+                 Foreground="#0078D4"
+                 HorizontalAlignment="Center"
+                 Margin="0,10,0,20"/>
+
+      <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="15">
+        <!-- 错误/完成提示区块，样式复用 -->
+        <StackPanel Spacing="5" IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Error}">
+            <TextBlock Text="{Binding ErrorText}" HorizontalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="Red" Margin="0,10,0,0"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Idle}">
+          <TextBox Grid.Column="0"
+                   Height="40"
+                   VerticalContentAlignment="Center"
+                   Text="{Binding InstallPath}"
+                   Watermark="请选择 RVC 安装目录"/>
+          <Button Grid.Column="1"
+                  Content="选择目录"
+                  Height="40"
+                  Width="100"
+                  Margin="10,0,0,0"
+                  Click="OnSelectDirectoryClick"
+                  Background="#0078D4"
+                  Foreground="White"
+                  Padding="0"
+                  HorizontalContentAlignment="Center"
+                  VerticalContentAlignment="Center"/>
+        </Grid>
+        
+        <StackPanel Spacing="5" IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Installing}">
+            <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center"/>
+            <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}" />
+            <TextBlock Text="{Binding ProgressDetails}" HorizontalAlignment="Center" FontSize="12" Opacity="0.8"/>
+        </StackPanel>
+
+        <!-- 安装完成提示 -->
+        <StackPanel Spacing="5" IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Completed}">
+            <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="Green" Margin="0,10,0,0"/>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- 安装前显示“立即安装”，安装完成后显示“打开安装目录” -->
+
+      <Button Grid.Row="2"
+              Content="立即安装"
+              HorizontalAlignment="Center"
+              Width="200"
+              Height="50"
+              FontSize="18"
+              IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Idle}"
+              IsEnabled="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Idle}"
+              Command="{Binding InstallCommand}"
+              Margin="0,0,0,20"
+              Background="#0078D4"
+              Foreground="White"
+              Padding="0"
+              HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center"/>
+
+
+      <Button Grid.Row="2"
+              Content="打开RVC变声器"
+              HorizontalAlignment="Center"
+              Width="200"
+              Height="50"
+              FontSize="18"
+              IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Completed}"
+              Command="{Binding OpenInstallDirectoryCommand}"
+              Margin="0,0,0,20"
+              Background="#0078D4"
+              Foreground="White"
+              Padding="0"
+              HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center"/>
+
+
+      <Button Grid.Row="2"
+              Content="重新开始"
+              HorizontalAlignment="Center"
+              Width="200"
+              Height="50"
+              FontSize="18"
+              IsVisible="{Binding CurrentState, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Error}"
+              Command="{Binding RetryInstallCommand}"
+              Margin="0,0,0,20"
+              Background="#0078D4"
+              Foreground="White"
+              Padding="0"
+              HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center"/>
+    </Grid>
+  </Panel>
+</Window>
